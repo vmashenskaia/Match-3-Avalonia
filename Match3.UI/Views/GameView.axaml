@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Match3.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="720" d:DesignHeight="720"
+             x:Class="Match3.UI.Views.GameView"
+             x:DataType="vm:GameViewModel">
+
+    <!-- HUD on top; board+FxLayer clipped so the spawn strip above the grid stays hidden. -->
+    <DockPanel Margin="16">
+        <Grid DockPanel.Dock="Top"
+              Margin="0,0,0,12"
+              ColumnDefinitions="*,*"
+              ZIndex="10">
+            <TextBlock Grid.Column="0"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       Text="{Binding Score, StringFormat=Score: {0}}" />
+            <TextBlock Grid.Column="1"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Right"
+                       Text="{Binding RemainingSeconds, StringFormat=Time: {0}}" />
+        </Grid>
+
+        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Background="#121820"
+                    Padding="8"
+                    CornerRadius="8">
+                <Grid Width="480"
+                      Height="480"
+                      ClipToBounds="True">
+                    <UniformGrid x:Name="BoardGrid"
+                                 Rows="8"
+                                 Columns="8"
+                                 ZIndex="0" />
+
+                    <!-- FxLayer taller than board: spawn/VFX start above, clipped by parent. -->
+                    <Canvas x:Name="FxLayer"
+                            Width="480"
+                            Height="660"
+                            Margin="0,-180,0,0"
+                            VerticalAlignment="Top"
+                            IsHitTestVisible="False"
+                            ZIndex="1" />
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

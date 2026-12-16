@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Match3.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="720" d:DesignHeight="720"
+             x:Class="Match3.UI.Views.GameOverView"
+             x:DataType="vm:GameOverViewModel">
+    <Grid>
+        <Image Source="/Assets/menu-bg.png"
+               Stretch="UniformToFill"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch" />
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="24">
+            <TextBlock Text="Game Over"
+                       FontSize="72"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding FinalScore, StringFormat=Score: {0}}"
+                       FontSize="44"
+                       Foreground="White"
+                       HorizontalAlignment="Center" />
+
+            <Button Command="{Binding OkCommand}"
+                    HorizontalAlignment="Center"
+                    Width="160"
+                    Height="48"
+                    Padding="0"
+                    BorderThickness="0"
+                    CornerRadius="8"
+                    ClipToBounds="True"
+                    Background="Transparent"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Panel Width="160" Height="48">
+                    <Border CornerRadius="8" ClipToBounds="True">
+                        <Image Source="/Assets/play-button.png"
+                               Stretch="UniformToFill"
+                               Width="160"
+                               Height="48" />
+                    </Border>
+                    <TextBlock Text="Ok"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Panel>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

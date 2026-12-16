@@ -1,0 +1,25 @@
+{
+  "InitialSeconds": 60,
+  "ScorePerCell": 10,
+  "BombPrimeDelayMs": 250,
+  "MaxCascadeIterations": 500,
+  "StartWithBomb": false,
+  "StartWithLine": false,
+  "StartLineHorizontal": true,
+  "Animation": {
+    "SwapDelayMs": 180,
+    "ClearDelayMs": 120,
+    "FallBaseDelayMs": 160,
+    "FallPerCellMs": 80,
+    "FallMinMs": 220,
+    "FallMaxMs": 400,
+    "SpawnMinMs": 240,
+    "SettlePauseMs": 150,
+    "DestroyerStepDelayMs": 70,
+    "WaveTailDelayMs": 100,
+    "SwapFrames": 12,
+    "SwapFrameDelayMs": 15,
+    "BombWaveStepDelayMs": 45,
+    "BombWaveTailDelayMs": 80
+  }
+}

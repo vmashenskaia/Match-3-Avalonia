@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Match3.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="720" d:DesignHeight="720"
+             x:Class="Match3.UI.Views.MenuView"
+             x:DataType="vm:MenuViewModel">
+    <Grid>
+        <Image Source="/Assets/menu-bg.png"
+               Stretch="UniformToFill"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch" />
+
+        <Button Command="{Binding PlayCommand}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="320"
+                Height="96"
+                Padding="0"
+                BorderThickness="0"
+                CornerRadius="16"
+                ClipToBounds="True"
+                Background="Transparent"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center">
+            <Panel Width="320" Height="96">
+                <Border CornerRadius="16" ClipToBounds="True">
+                    <Image Source="/Assets/play-button.png"
+                           Stretch="UniformToFill"
+                           Width="320"
+                           Height="96" />
+                </Border>
+                <TextBlock Text="Play"
+                           FontSize="28"
+                           FontWeight="SemiBold"
+                           Foreground="White"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Panel>
+        </Button>
+    </Grid>
+</UserControl>
