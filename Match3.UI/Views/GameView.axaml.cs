@@ -38,8 +38,7 @@ public partial class GameView : UserControl, IBoardAnimationHost
         new (bool, PieceType, BonusType)[Board.WIDTH, Board.HEIGHT];
 
     private GameViewModel? _subscribedVm;
-    private Ellipse? _fxMarker;
-    private Ellipse? _fxTrail;
+    private readonly Dictionary<(int Dx, int Dy), (Ellipse Marker, Ellipse Trail)> _destroyers = new();
     private ScaleTransform? _pulseTransform;
     private DispatcherTimer? _pulseTimer;
     private bool _pulseGrowing = true;
@@ -447,56 +446,66 @@ public partial class GameView : UserControl, IBoardAnimationHost
     private static Point Lerp(Point from, Point to, double t)
         => new(from.X + (to.X - from.X) * t, from.Y + (to.Y - from.Y) * t);
 
-    public void ShowDestroyerAt(GridPos pos)
+    public void ShowDestroyerAt(GridPos pos, int dx, int dy)
     {
         if (FxLayer is null)
         {
             return;
         }
 
-        var size = DESTROYER_SIZE;
+        var key = (dx, dy);
+        if (!_destroyers.TryGetValue(key, out var pair))
+        {
+            var marker = new Ellipse
+            {
+                IsHitTestVisible = false,
+                Width = DESTROYER_SIZE,
+                Height = DESTROYER_SIZE,
+                Fill = DESTROYER_BRUSH,
+                Stroke = LINE_BONUS_BRUSH,
+                StrokeThickness = 2
+            };
+            var trail = new Ellipse
+            {
+                IsHitTestVisible = false,
+                Width = DESTROYER_TRAIL_SIZE,
+                Height = DESTROYER_TRAIL_SIZE,
+                Fill = DESTROYER_TRAIL_BRUSH
+            };
+            pair = (marker, trail);
+            _destroyers[key] = pair;
+            FxLayer.Children.Insert(0, trail);
+            FxLayer.Children.Add(marker);
+        }
+
         var (x, y) = BoardLayout.CellCenterOnFxLayer(pos);
+        Canvas.SetLeft(pair.Marker, x - DESTROYER_SIZE / 2);
+        Canvas.SetTop(pair.Marker, y - DESTROYER_SIZE / 2);
+        Canvas.SetLeft(pair.Trail, x - DESTROYER_TRAIL_SIZE / 2);
+        Canvas.SetTop(pair.Trail, y - DESTROYER_TRAIL_SIZE / 2);
+    }
 
-        _fxMarker ??= new Ellipse { IsHitTestVisible = false };
-        if (!FxLayer.Children.Contains(_fxMarker))
+    public void ClearDestroyer(int dx, int dy)
+    {
+        var key = (dx, dy);
+        if (!_destroyers.Remove(key, out var pair))
         {
-            FxLayer.Children.Add(_fxMarker);
+            return;
         }
 
-        _fxMarker.Width = size;
-        _fxMarker.Height = size;
-        _fxMarker.Fill = DESTROYER_BRUSH;
-        _fxMarker.Stroke = LINE_BONUS_BRUSH;
-        _fxMarker.StrokeThickness = 2;
-        Canvas.SetLeft(_fxMarker, x - size / 2);
-        Canvas.SetTop(_fxMarker, y - size / 2);
-
-        _fxTrail ??= new Ellipse { IsHitTestVisible = false, Fill = DESTROYER_TRAIL_BRUSH };
-        if (!FxLayer.Children.Contains(_fxTrail))
-        {
-            FxLayer.Children.Insert(0, _fxTrail);
-        }
-
-        var trailSize = DESTROYER_TRAIL_SIZE;
-        _fxTrail.Width = trailSize;
-        _fxTrail.Height = trailSize;
-        Canvas.SetLeft(_fxTrail, x - trailSize / 2);
-        Canvas.SetTop(_fxTrail, y - trailSize / 2);
+        FxLayer?.Children.Remove(pair.Marker);
+        FxLayer?.Children.Remove(pair.Trail);
     }
 
     public void ClearDestroyer()
     {
-        if (_fxMarker is not null)
+        foreach (var pair in _destroyers.Values)
         {
-            FxLayer?.Children.Remove(_fxMarker);
-            _fxMarker = null;
+            FxLayer?.Children.Remove(pair.Marker);
+            FxLayer?.Children.Remove(pair.Trail);
         }
 
-        if (_fxTrail is not null)
-        {
-            FxLayer?.Children.Remove(_fxTrail);
-            _fxTrail = null;
-        }
+        _destroyers.Clear();
     }
 
     private void OnCellPointerPressed(object? sender, PointerPressedEventArgs e)

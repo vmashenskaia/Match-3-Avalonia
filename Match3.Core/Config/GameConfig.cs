@@ -41,6 +41,5 @@ public sealed class AnimationConfig
     public int WaveTailDelayMs { get; set; } = 100;
     public int SwapFrames { get; set; } = 12;
     public int SwapFrameDelayMs { get; set; } = 15;
-    public int BombWaveStepDelayMs { get; set; } = 45;
     public int BombWaveTailDelayMs { get; set; } = 80;
 }

@@ -8,13 +8,13 @@ public static class BoardResolver
 {
     public static IReadOnlyList<GameEvent> ResolveFully(
         Board board,
-        GridPos? lastMoved,
+        IReadOnlyList<GridPos>? movedCells = null,
         Random? rng = null,
         bool createBonuses = true)
     {
         rng ??= Random.Shared;
         var events = new List<GameEvent>();
-        var currentLastMoved = lastMoved;
+        var currentMoved = movedCells;
         var safety = 0;
         var maxIterations = GameConfig.Current.MaxCascadeIterations;
 
@@ -32,8 +32,8 @@ public static class BoardResolver
                 break;
             }
 
-            ResolveOneCascadeWave(board, matches, currentLastMoved, events, rng, createBonuses);
-            currentLastMoved = null;
+            ResolveOneCascadeWave(board, matches, currentMoved, events, rng, createBonuses);
+            currentMoved = null;
         }
 
         return events;
@@ -42,7 +42,7 @@ public static class BoardResolver
     private static void ResolveOneCascadeWave(
         Board board,
         MatchFindResult matches,
-        GridPos? lastMoved,
+        IReadOnlyList<GridPos>? movedCells,
         List<GameEvent> events,
         Random rng,
         bool createBonuses)
@@ -51,13 +51,13 @@ public static class BoardResolver
         var activated = new HashSet<GridPos>();
 
         var pendingBonuses = createBonuses
-            ? BonusSpawner.FromMatch(board, matches, lastMoved)
+            ? BonusSpawner.FromMatch(board, matches, movedCells)
             : new Dictionary<GridPos, (BonusType Bonus, PieceType Type)>();
 
-        EnqueueExistingBonusesInMatch(board, matches, pendingBonuses, activationQueue);
+        EnqueueExistingBonusesInMatch(board, matches, activationQueue);
         ClearMatchedCells(board, matches, events);
-        PlacePendingBonuses(board, pendingBonuses, events);
         DrainActivationQueue(board, events, activationQueue, activated);
+        PlacePendingBonuses(board, pendingBonuses, events);
         ApplyGravity(board, events);
         Refill(board, rng, events);
     }
@@ -65,18 +65,12 @@ public static class BoardResolver
     private static void EnqueueExistingBonusesInMatch(
         Board board,
         MatchFindResult matches,
-        Dictionary<GridPos, (BonusType Bonus, PieceType Type)> pendingBonuses,
         Queue<(GridPos Pos, BonusType Bonus)> activationQueue)
     {
         foreach (var pos in matches.AllMatchedCells)
         {
             var cell = board.GetCell(pos.X, pos.Y);
             if (cell is null || cell.Bonus == BonusType.None)
-            {
-                continue;
-            }
-
-            if (pendingBonuses.ContainsKey(pos))
             {
                 continue;
             }
@@ -186,11 +180,6 @@ public static class BoardResolver
                 }
 
                 writeY--;
-            }
-
-            for (var y = writeY; y >= 0; y--)
-            {
-                board.ClearCell(x, y);
             }
         }
     }

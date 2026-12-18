@@ -46,14 +46,49 @@ public static class BonusService
         Queue<(GridPos Pos, BonusType Bonus)> activationQueue,
         HashSet<GridPos> activated)
     {
-        var directions = bonus == BonusType.LineHorizontal
-            ? new[] { (-1, 0), (1, 0) }
-            : new[] { (0, -1), (0, 1) };
+        var (dx1, dy1, dx2, dy2) = bonus == BonusType.LineHorizontal
+            ? (-1, 0, 1, 0)
+            : (0, -1, 0, 1);
 
-        foreach (var (dx, dy) in directions)
+        events.Add(new DestroyerSpawned(pos, dx1, dy1));
+        events.Add(new DestroyerSpawned(pos, dx2, dy2));
+
+        var current1 = pos;
+        var current2 = pos;
+        var x1 = pos.X + dx1;
+        var y1 = pos.Y + dy1;
+        var x2 = pos.X + dx2;
+        var y2 = pos.Y + dy2;
+        var alive1 = InBounds(x1, y1);
+        var alive2 = InBounds(x2, y2);
+
+        while (alive1 || alive2)
         {
-            FireDestroyer(board, pos, dx, dy, events, activationQueue, activated);
+            if (alive1)
+            {
+                var next1 = new GridPos(x1, y1);
+                events.Add(new DestroyerStep(current1, next1, dx1, dy1));
+                current1 = next1;
+                BoardResolver.ClearAndEmit(board, next1, events, activationQueue, activated);
+                x1 += dx1;
+                y1 += dy1;
+                alive1 = InBounds(x1, y1);
+            }
+
+            if (alive2)
+            {
+                var next2 = new GridPos(x2, y2);
+                events.Add(new DestroyerStep(current2, next2, dx2, dy2));
+                current2 = next2;
+                BoardResolver.ClearAndEmit(board, next2, events, activationQueue, activated);
+                x2 += dx2;
+                y2 += dy2;
+                alive2 = InBounds(x2, y2);
+            }
         }
+
+        events.Add(new DestroyerFinished(current1, dx1, dy1));
+        events.Add(new DestroyerFinished(current2, dx2, dy2));
     }
 
     private static void ActivateBomb(
@@ -86,7 +121,7 @@ public static class BonusService
             {
                 var x = origin.X + dx;
                 var y = origin.Y + dy;
-                if (x < 0 || x >= Board.WIDTH || y < 0 || y >= Board.HEIGHT)
+                if (!InBounds(x, y))
                 {
                     continue;
                 }
@@ -96,33 +131,6 @@ public static class BonusService
         }
     }
 
-    private static void FireDestroyer(
-        Board board,
-        GridPos origin,
-        int dx,
-        int dy,
-        List<GameEvent> events,
-        Queue<(GridPos Pos, BonusType Bonus)> activationQueue,
-        HashSet<GridPos> activated)
-    {
-        var current = origin;
-        events.Add(new DestroyerSpawned(origin, dx, dy));
-
-        var x = origin.X + dx;
-        var y = origin.Y + dy;
-
-        while (x >= 0 && x < Board.WIDTH && y >= 0 && y < Board.HEIGHT)
-        {
-            var next = new GridPos(x, y);
-            events.Add(new DestroyerStep(current, next));
-            current = next;
-
-            BoardResolver.ClearAndEmit(board, next, events, activationQueue, activated);
-
-            x += dx;
-            y += dy;
-        }
-
-        events.Add(new DestroyerFinished(current));
-    }
+    private static bool InBounds(int x, int y)
+        => x >= 0 && x < Board.WIDTH && y >= 0 && y < Board.HEIGHT;
 }

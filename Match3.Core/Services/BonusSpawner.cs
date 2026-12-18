@@ -7,7 +7,7 @@ public static class BonusSpawner
     public static Dictionary<GridPos, (BonusType Bonus, PieceType Type)> FromMatch(
         Board board,
         MatchFindResult matches,
-        GridPos? lastMoved)
+        IReadOnlyList<GridPos>? movedCells)
     {
         var pending = new Dictionary<GridPos, (BonusType Bonus, PieceType Type)>();
 
@@ -23,7 +23,12 @@ public static class BonusSpawner
                 continue;
             }
 
-            var spawn = ChooseSpawn(group, lastMoved);
+            if (GroupTouchesIntersection(group, matches.Intersections))
+            {
+                continue;
+            }
+
+            var spawn = ChooseSpawn(group, movedCells);
             if (!pending.ContainsKey(spawn))
             {
                 pending[spawn] = (BonusType.Bomb, group.Type);
@@ -37,7 +42,12 @@ public static class BonusSpawner
                 continue;
             }
 
-            var spawn = ChooseSpawn(group, lastMoved);
+            if (GroupTouchesIntersection(group, matches.Intersections))
+            {
+                continue;
+            }
+
+            var spawn = ChooseSpawn(group, movedCells);
             if (pending.ContainsKey(spawn))
             {
                 continue;
@@ -52,11 +62,32 @@ public static class BonusSpawner
         return pending;
     }
 
-    private static GridPos ChooseSpawn(MatchGroup group, GridPos? lastMoved)
+    private static bool GroupTouchesIntersection(
+        MatchGroup group,
+        IReadOnlyCollection<GridPos> intersections)
     {
-        if (lastMoved is { } moved && group.Cells.Contains(moved))
+        foreach (var pos in group.Cells)
         {
-            return moved;
+            if (intersections.Contains(pos))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static GridPos ChooseSpawn(MatchGroup group, IReadOnlyList<GridPos>? movedCells)
+    {
+        if (movedCells is not null)
+        {
+            foreach (var moved in movedCells)
+            {
+                if (group.Cells.Contains(moved))
+                {
+                    return moved;
+                }
+            }
         }
 
         return group.Cells[group.Cells.Count / 2];
@@ -73,6 +104,11 @@ public static class BonusSpawner
         }
 
         var cell = board.GetCell(pos.X, pos.Y);
-        return cell?.Type ?? PieceType.Candy;
+        if (cell is null)
+        {
+            throw new InvalidOperationException($"Expected occupied cell at intersection {pos}.");
+        }
+
+        return cell.Type;
     }
 }

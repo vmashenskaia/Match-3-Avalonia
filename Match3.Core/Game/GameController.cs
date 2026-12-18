@@ -7,13 +7,16 @@ namespace Match3.Core.Game;
 
 public sealed class GameController
 {
+    private readonly Random _rng;
+
     public Board Board { get; }
     public MatchData Data { get; }
     public GridPos? Selected { get; private set; }
 
     public GameController(Board? board = null, MatchData? data = null, Random? rng = null)
     {
-        Board = board ?? BoardFactory.CreatePlayable(rng);
+        _rng = rng ?? Random.Shared;
+        Board = board ?? BoardFactory.CreatePlayable(_rng);
         Data = data ?? new MatchData();
     }
 
@@ -45,7 +48,7 @@ public sealed class GameController
 
         if (!SwapService.AreNeighbors(from, clicked))
         {
-            Selected = clicked;
+            Selected = null;
             return Array.Empty<GameEvent>();
         }
 
@@ -66,7 +69,10 @@ public sealed class GameController
             return events;
         }
 
-        var resolveEvents = BoardResolver.ResolveFully(Board, lastMoved: clicked);
+        var resolveEvents = BoardResolver.ResolveFully(
+            Board,
+            movedCells: new[] { clicked, from },
+            rng: _rng);
         events.AddRange(resolveEvents);
 
         var cleared = resolveEvents.OfType<CellCleared>().Count();

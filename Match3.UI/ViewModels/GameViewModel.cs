@@ -16,11 +16,12 @@ namespace Match3.UI.ViewModels;
 public partial class GameViewModel : ViewModelBase
 {
     private readonly GameController _controller;
-    private readonly AnimationPlayer _animationPlayer = new();
     private readonly Action<int> _onGameOver;
     private readonly DispatcherTimer _timer;
     private bool _gameOverRaised;
     private bool _useVisualBoard;
+    private bool _pendingGameOver;
+    private int _pendingGameOverScore;
     private BoardSnapshot? _visual;
 
     public ObservableCollection<CellViewModel> Cells { get; } = new();
@@ -92,6 +93,7 @@ public partial class GameViewModel : ViewModelBase
             _visual = null;
             SyncFromController();
             IsInputLocked = _controller.Data.Phase != GamePhase.Playing;
+            FlushPendingGameOver();
         }
     }
 
@@ -120,7 +122,7 @@ public partial class GameViewModel : ViewModelBase
                     RemainingSeconds = time.RemainingSeconds;
                     break;
                 case GameOver gameOver:
-                    HandleGameOver(gameOver.FinalScore);
+                    QueueOrHandleGameOver(gameOver.FinalScore);
                     break;
             }
         }
@@ -142,10 +144,36 @@ public partial class GameViewModel : ViewModelBase
                     RemainingSeconds = time.RemainingSeconds;
                     break;
                 case GameOver gameOver:
-                    HandleGameOver(gameOver.FinalScore);
+                    QueueOrHandleGameOver(gameOver.FinalScore);
                     break;
             }
         }
+    }
+
+    private void QueueOrHandleGameOver(int finalScore)
+    {
+        Score = finalScore;
+        RemainingSeconds = 0;
+
+        if (IsInputLocked)
+        {
+            _pendingGameOver = true;
+            _pendingGameOverScore = finalScore;
+            return;
+        }
+
+        HandleGameOver(finalScore);
+    }
+
+    private void FlushPendingGameOver()
+    {
+        if (!_pendingGameOver)
+        {
+            return;
+        }
+
+        _pendingGameOver = false;
+        HandleGameOver(_pendingGameOverScore);
     }
 
     private void HandleGameOver(int finalScore)

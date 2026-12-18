@@ -30,8 +30,7 @@ public static class BoardFactory
     {
         rng ??= Random.Shared;
         var board = CreateRandom(rng);
-        // Clear opening matches without leaving Line/Bomb on a fresh board.
-        BoardResolver.ResolveFully(board, lastMoved: null, rng, createBonuses: false);
+        BoardResolver.ResolveFully(board, movedCells: null, rng, createBonuses: false);
         ApplyStartingBonuses(board, rng);
         return board;
     }
@@ -61,7 +60,6 @@ public static class BoardFactory
         BonusType bonus,
         HashSet<GridPos> used)
     {
-        // Enough tries for an 8×8; skip cells already holding a starting bonus.
         for (var attempt = 0; attempt < Board.WIDTH * Board.HEIGHT * 2; attempt++)
         {
             var x = rng.Next(Board.WIDTH);

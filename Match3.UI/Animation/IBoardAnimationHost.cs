@@ -12,7 +12,9 @@ public interface IBoardAnimationHost
 
     Task AnimateBombPrimeAsync(GridPos origin, IReadOnlyList<GridPos> blastCells);
 
-    void ShowDestroyerAt(GridPos pos);
+    void ShowDestroyerAt(GridPos pos, int dx, int dy);
+
+    void ClearDestroyer(int dx, int dy);
 
     void ClearDestroyer();
 }

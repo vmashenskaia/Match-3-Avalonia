@@ -90,31 +90,40 @@ public sealed class AnimationPlayer
 
                 case DestroyerSpawned spawned:
                     {
-                        host?.ShowDestroyerAt(spawned.Pos);
+                        host?.ShowDestroyerAt(spawned.Pos, spawned.Dx, spawned.Dy);
                         i++;
+                        if (i < events.Count && events[i] is DestroyerSpawned otherSpawn)
+                        {
+                            host?.ShowDestroyerAt(otherSpawn.Pos, otherSpawn.Dx, otherSpawn.Dy);
+                            i++;
+                        }
+
                         await Task.Delay(anim.DestroyerStepDelayMs);
                         break;
                     }
 
                 case DestroyerStep step:
                     {
-                        host?.ShowDestroyerAt(step.To);
-                        i++;
-                        if (i < events.Count && events[i] is CellCleared stepClear && stepClear.Pos.Equals(step.To))
+                        ApplyDestroyerStep(visual, host, step, events, ref i, onVisualChanged);
+                        if (i < events.Count && events[i] is DestroyerStep otherStep)
                         {
-                            visual.Clear(stepClear.Pos);
-                            i++;
+                            ApplyDestroyerStep(visual, host, otherStep, events, ref i, onVisualChanged);
                         }
 
-                        onVisualChanged();
                         await Task.Delay(anim.DestroyerStepDelayMs);
                         break;
                     }
 
-                case DestroyerFinished:
+                case DestroyerFinished finished:
                     {
-                        host?.ClearDestroyer();
+                        host?.ClearDestroyer(finished.Dx, finished.Dy);
                         i++;
+                        if (i < events.Count && events[i] is DestroyerFinished otherFinished)
+                        {
+                            host?.ClearDestroyer(otherFinished.Dx, otherFinished.Dy);
+                            i++;
+                        }
+
                         break;
                     }
 
@@ -310,6 +319,25 @@ public sealed class AnimationPlayer
         foreach (var motion in motions)
         {
             visual.Set(motion.To, motion.Type, motion.Bonus);
+        }
+
+        onVisualChanged();
+    }
+
+    private static void ApplyDestroyerStep(
+        BoardSnapshot visual,
+        IBoardAnimationHost? host,
+        DestroyerStep step,
+        IReadOnlyList<GameEvent> events,
+        ref int i,
+        Action onVisualChanged)
+    {
+        host?.ShowDestroyerAt(step.To, step.Dx, step.Dy);
+        i++;
+        if (i < events.Count && events[i] is CellCleared stepClear && stepClear.Pos.Equals(step.To))
+        {
+            visual.Clear(stepClear.Pos);
+            i++;
         }
 
         onVisualChanged();

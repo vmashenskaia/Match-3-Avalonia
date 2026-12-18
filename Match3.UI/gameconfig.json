@@ -19,7 +19,6 @@
     "WaveTailDelayMs": 100,
     "SwapFrames": 12,
     "SwapFrameDelayMs": 15,
-    "BombWaveStepDelayMs": 45,
     "BombWaveTailDelayMs": 80
   }
 }
